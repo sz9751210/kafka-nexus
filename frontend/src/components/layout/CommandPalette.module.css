@@ -1,0 +1,26 @@
+.inputWrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.searchIcon {
+    position: absolute;
+    left: var(--space-4);
+    color: var(--text-tertiary);
+    pointer-events: none;
+}
+
+.inputWrapper .command-input {
+    padding-left: calc(var(--space-4) + 28px);
+}
+
+.arrowIcon {
+    color: var(--text-tertiary);
+    opacity: 0;
+    transition: opacity var(--transition-fast);
+}
+
+.command-item:hover .arrowIcon {
+    opacity: 1;
+}

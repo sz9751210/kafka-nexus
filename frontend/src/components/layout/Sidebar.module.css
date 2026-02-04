@@ -1,0 +1,34 @@
+.collapsed {
+    width: var(--sidebar-collapsed-width);
+}
+
+.collapsed .nav-item {
+    justify-content: center;
+    padding: var(--space-3);
+}
+
+.sidebarFooter {
+    padding: var(--space-4);
+    border-top: 1px solid var(--border-subtle);
+}
+
+.collapseButton {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: var(--space-2);
+    margin-top: var(--space-2);
+    color: var(--text-tertiary);
+    background: transparent;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.collapseButton:hover {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+}
