@@ -1,6 +1,44 @@
 version: '3.8'
 
 services:
+  # === Application Services ===
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: kafka-nexus-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      DATABASE_URL: postgres://kafka_nexus:kafka_nexus_dev@postgres:5432/kafka_nexus?sslmode=disable
+      REDIS_URL: redis://redis:6379
+      KAFKA_BROKERS: kafka:29092
+      SCHEMA_REGISTRY_URL: http://schema-registry:8081
+      KAFKA_CONNECT_URL: http://kafka-connect:8083
+      JWT_SECRET: dev-secret-change-in-production
+      PORT: 8080
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: kafka-nexus-frontend
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://backend:8080
+    restart: unless-stopped
+
   # === Development Infrastructure ===
   postgres:
     image: postgres:15-alpine
@@ -15,7 +53,7 @@ services:
       - postgres_data:/var/lib/postgresql/data
       - ./backend/migrations:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U kafka_nexus"]
+      test: [ "CMD-SHELL", "pg_isready -U kafka_nexus" ]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -28,7 +66,7 @@ services:
     volumes:
       - redis_data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: [ "CMD", "redis-cli", "ping" ]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -61,7 +99,7 @@ services:
       KAFKA_JMX_PORT: 9997
       KAFKA_JMX_HOSTNAME: localhost
     healthcheck:
-      test: ["CMD", "kafka-broker-api-versions", "--bootstrap-server", "localhost:9092"]
+      test: [ "CMD", "kafka-broker-api-versions", "--bootstrap-server", "localhost:9092" ]
       interval: 10s
       timeout: 10s
       retries: 5
